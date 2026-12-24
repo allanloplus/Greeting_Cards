@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>元宵點燈台灣</title>
+<meta name="claude:search" content="一張互動式元宵節動畫賀卡：滿月夜空下，由點點燈火拼成的台灣等待被點亮，八盞燈籠各藏一題資安燈謎，每猜對一題就亮起一個區域與一段防護環，全部答對後全島通明並放煙火。可開啟祝福信並播放悠揚的五聲音階音樂。靛紫夜色配暖橘燈火，又稱猜燈謎電子賀卡、資安主題元宵卡。">
+<meta name="description" content="Allan 與阿拉蕾在丁未年正月十五，給台灣與朋友的祝福。八盞燈謎，謎底都是資安；每猜對一題，就為台灣點亮一方燈火。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="元宵點燈台灣｜Allan ＆ 阿拉蕾的元宵祝福">
+<meta property="og:description" content="八盞燈謎，謎底都是資安。每猜對一題，就為台灣點亮一方燈火。月圓人圓，資安也圓滿。">
+<meta property="og:url" content="https://allanloplus.github.io/Greeting_Cards/lantern/">
+<meta property="og:image" content="https://allanloplus.github.io/Greeting_Cards/lantern/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://allanloplus.github.io/Greeting_Cards/lantern/og.jpg">
+<link rel="artifact-thumbnail" href="og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* 版面構想：滿月下的靛紫夜空，中央是由燈火拼成的台灣；八盞燈籠是真正的按鈕，寬螢幕分掛兩側，窄螢幕排成上方兩列。單一主題（刻意）。 */
+:root{
+  color-scheme: dark;
+  --night:#0d0a2a;        /* 元宵夜空 */
+  --ink:#fff3e0;          /* 文字 */
+  --muted:#c9bfe6;        /* 次要文字 */
+  --lamp:#ffb347;         /* 燈火 */
+  --moon:#fff1c9;         /* 月光 */
+  --rose:#e2553f;         /* 燈籠紅 */
+  --jade:#9be7d6;         /* 資安標記 */
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU","Source Han Serif TC",serif;
+  --font-mono:"JetBrains Mono","SFMono-Regular",Consolas,"Noto Sans TC",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--ink);font-family:var(--font-display);overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+.top{position:fixed;left:0;right:0;top:0;padding:clamp(10px,2.2vh,24px) 16px 0;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;text-align:center;transition:opacity .8s}
+.top h1{margin:0;font-weight:900;font-size:clamp(23px,4.4vw,44px);letter-spacing:.18em;text-indent:.18em;text-wrap:balance;background:linear-gradient(180deg,#fff 10%,var(--moon) 55%,var(--lamp));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(255,190,110,.4))}
+.top .sub{font-family:var(--font-mono);font-size:clamp(10px,1.4vw,12.5px);letter-spacing:clamp(.08em,1.2vw,.26em);color:var(--jade);text-transform:uppercase}
+.hud{font-family:var(--font-mono);font-size:clamp(10px,1.4vw,12.5px);color:var(--muted);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-variant-numeric:tabular-nums}
+.hud b{color:var(--lamp);font-weight:600}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:0 16px clamp(12px,2.4vh,24px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;transition:opacity .8s}
+.hint{font-size:clamp(12px,1.7vw,14px);color:var(--muted);letter-spacing:.12em;text-align:center}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;pointer-events:auto}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.btn{background:rgba(30,20,70,.75);border:1px solid rgba(255,200,130,.5);border-radius:999px;padding:9px 18px;font-size:14px;letter-spacing:.14em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,transform .2s,border-color .2s}
+.btn:hover{background:rgba(52,34,110,.9);border-color:var(--lamp);transform:translateY(-1px)}
+.btn:focus-visible,.close:focus-visible,a:focus-visible,.lan:focus-visible,.opt:focus-visible{outline:2px solid var(--moon);outline-offset:3px}
+.btn.gold{background:linear-gradient(180deg,#ffc56b,#f08a2c);border-color:#ffe6b8;color:#3a1a00;font-weight:600}
+.btn.gold:hover{background:linear-gradient(180deg,#ffd389,#f79a3f)}
+.btn.pulse{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,71,0)}50%{box-shadow:0 0 0 8px rgba(255,179,71,.2),0 0 30px rgba(255,179,71,.55)}}
+.credit{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.2em;color:rgba(201,191,230,.8);pointer-events:auto}
+a{color:var(--lamp);text-underline-offset:3px}
+
+/* 燈籠（按鈕） */
+.lans{position:fixed;display:grid;gap:26px 0;transition:opacity .8s;z-index:2}
+.lans.l{left:clamp(26px,8vw,150px);top:52%;transform:translateY(-50%)}
+.lans.r{right:clamp(26px,8vw,150px);top:52%;transform:translateY(-50%)}
+.lans .lan:nth-child(odd){margin-left:46px}.lans.r .lan:nth-child(odd){margin-left:0;margin-right:46px}
+.lan{position:relative;width:60px;height:66px;border-radius:46%/50%;border:1px solid rgba(255,220,170,.5);padding:0;font-weight:900;font-size:26px;line-height:1;color:rgba(255,235,200,.75);background:radial-gradient(ellipse at 50% 45%,#8f3a3a,#5a1f2e 70%,#3a1426);box-shadow:inset 0 0 0 3px rgba(60,10,20,.3);transform-origin:50% -26px;animation:sway 4.6s ease-in-out infinite;transition:background .6s,box-shadow .6s,color .6s}
+.lan::before{content:"";position:absolute;left:50%;top:-27px;width:1px;height:22px;background:rgba(255,220,170,.55)}
+.lan::after{content:"";position:absolute;left:50%;bottom:-22px;width:3px;height:20px;margin-left:-1.5px;background:linear-gradient(180deg,#ffd27a,rgba(226,85,63,.9));border-radius:2px}
+.lan i{position:absolute;left:22%;right:22%;height:6px;background:#c9973f;border-radius:2px}
+.lan i:first-child{top:-5px}.lan i:last-of-type{bottom:-5px}
+.lan:nth-child(2){animation-delay:-1.2s}.lan:nth-child(3){animation-delay:-2.3s}.lan:nth-child(4){animation-delay:-3.4s}
+.lan:hover{color:#fff}
+.lan.lit{color:#5a1a00;background:radial-gradient(ellipse at 50% 45%,#fff6cf,#ffc35a 45%,#f0732c 85%);box-shadow:0 0 28px 6px rgba(255,170,70,.6),inset 0 0 0 3px rgba(255,240,200,.25)}
+@keyframes sway{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@media (max-width:899px){
+  .lans{display:flex;justify-content:center;gap:0 clamp(12px,5vw,26px);left:0!important;right:0!important;transform:none!important}
+  .lans.l{top:clamp(126px,19vh,150px)}.lans.r{top:calc(clamp(126px,19vh,150px) + 92px)}
+  .lans .lan:nth-child(odd){margin:0!important}.lans .lan:nth-child(even){margin-top:8px}
+  .lan{width:50px;height:55px;font-size:22px}
+}
+.intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,rgba(13,10,42,.55),rgba(13,10,42,.9));transition:opacity 1s,visibility 1s;z-index:5}
+.intro .card{max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.intro .term{font-family:var(--font-mono);font-size:clamp(11px,1.6vw,13px);color:var(--jade);letter-spacing:.04em;text-align:left;background:rgba(8,6,30,.65);border:1px solid rgba(255,200,130,.3);border-radius:8px;padding:10px 14px;line-height:1.8;max-width:100%}
+.intro .term span{color:var(--muted)}
+.intro h2{margin:0;font-weight:900;font-size:clamp(40px,9vw,72px);letter-spacing:.2em;text-indent:.2em;background:linear-gradient(180deg,#fff,var(--moon) 50%,var(--lamp));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,190,110,.5))}
+.intro p{margin:0;font-size:clamp(14px,2.2vw,17px);line-height:1.9;letter-spacing:.1em;text-wrap:balance}
+.duo{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,4vw,36px)}
+.duo img{height:min(23vh,205px);width:auto;filter:drop-shadow(0 0 22px rgba(255,190,110,.4))}
+.intro .from{color:var(--muted);font-size:13px;letter-spacing:.2em}
+.intro .start{font-size:16px;padding:13px 30px}
+.intro .quiet{background:none;border:none;color:var(--muted);font-size:12.5px;letter-spacing:.14em;text-decoration:underline;text-underline-offset:4px;padding:6px}
+body.started .intro{opacity:0;visibility:hidden}
+body:not(.started) .top,body:not(.started) .bottom,body:not(.started) .lans{opacity:0;pointer-events:none}
+.modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,6,30,.62);opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s;z-index:6}
+.modal.open{opacity:1;visibility:visible}
+.paper{position:relative;width:min(640px,100%);max-height:min(86%,760px);overflow:auto;background:linear-gradient(180deg,#2a1c5c,#1b1242);border:1px solid rgba(255,200,130,.5);border-radius:14px;padding:clamp(22px,4vw,40px) clamp(20px,4.5vw,44px);box-shadow:0 24px 80px rgba(0,0,0,.6),inset 0 0 70px rgba(255,179,71,.06)}
+.paper .tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;color:var(--jade);margin-bottom:14px}
+.paper h3{margin:0 0 18px;font-size:clamp(20px,3.4vw,26px);font-weight:900;letter-spacing:.14em;color:var(--lamp)}
+.paper p{margin:0 0 15px;font-size:clamp(14.5px,2vw,16.5px);line-height:2.05;letter-spacing:.05em}
+#letter .paper p,#letter .rows li{opacity:0;transform:translateY(8px)}
+#letter.open .paper p,#letter.open .rows li{animation:rise .9s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.paper em{font-style:normal;color:var(--lamp);font-weight:600}
+.rows{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.rows li{display:grid;grid-template-columns:6.4em 1fr;gap:10px;align-items:baseline;border-left:3px solid var(--lamp);padding:3px 0 3px 12px;font-size:clamp(14px,1.9vw,16px);line-height:1.8}
+.rows b{color:var(--moon);letter-spacing:.08em}
+/* 燈謎 */
+.riddle .paper{width:min(520px,100%);text-align:center}
+.riddle .face{font-weight:900;font-size:clamp(26px,6vw,38px);letter-spacing:.14em;color:var(--moon);margin:6px 0 6px;text-wrap:balance}
+.riddle .kind{color:var(--muted);font-size:14px;letter-spacing:.12em;margin-bottom:18px}
+.opts{display:grid;gap:10px;margin-bottom:14px}
+.opt{background:rgba(13,10,42,.6);border:1px solid rgba(255,200,130,.45);border-radius:10px;padding:12px 14px;font-size:16px;letter-spacing:.12em;transition:background .2s,border-color .2s}
+.opt:hover:not(:disabled){background:rgba(60,40,120,.8);border-color:var(--lamp)}
+.opt.right{background:linear-gradient(180deg,#ffc56b,#f08a2c);color:#3a1a00;font-weight:600;border-color:#ffe6b8}
+.opt.wrong{animation:shake .4s;border-color:#ff8a9a;color:#ffb3bd}
+.opt:disabled{cursor:default}
+.opt:disabled:not(.right){opacity:.45}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{min-height:3.6em;font-size:15px;line-height:1.8;letter-spacing:.06em;color:var(--ink);margin:0 0 12px!important}
+.sign{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:8px}
+.family{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,200,130,.5);border-radius:999px;padding:4px 14px 4px 4px;font-size:14px;letter-spacing:.08em;background:rgba(13,10,42,.5)}
+.chip i{width:38px;height:38px;border-radius:50%;background-color:#ffe9c7;background-size:86%;background-repeat:no-repeat;background-position:center bottom;border:1px solid rgba(255,200,130,.6)}
+.chip small{color:var(--muted);font-size:11px}
+.sign .date{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;color:var(--muted)}
+.cast{margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,200,130,.22);display:flex;flex-direction:column;gap:10px;align-items:center}
+.cast .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px 10px}
+.cast img{height:clamp(52px,9vw,74px);width:auto}
+.cast span{font-size:13px;color:var(--muted);letter-spacing:.08em;text-align:center;line-height:1.8}
+.close{position:sticky;float:right;top:0;margin:-8px -10px 0 0;width:36px;height:36px;border-radius:50%;background:rgba(13,10,42,.9);border:1px solid rgba(255,200,130,.5);font-size:18px;line-height:1}
+@media (prefers-reduced-motion:reduce){.btn.pulse,.lan{animation:none}#letter.open .paper p,#letter.open .rows li{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="滿月下由燈火拼成的台灣，猜對燈謎就會一區一區亮起。"></canvas>
+<div class="lans l" id="lansL"></div>
+<div class="lans r" id="lansR"></div>
+
+<header class="top">
+  <h1>元宵點燈・守護台灣</h1>
+  <div class="sub">Lantern Festival 2027 · Light Up, Lock Down</div>
+  <div class="hud">
+    <span>已點亮 <b id="nLit">0/8</b></span>
+    <span>防護完成度 <b id="nPct">0%</b></span>
+    <span>丁未年 <b>正月十五</b></span>
+  </div>
+</header>
+
+<footer class="bottom">
+  <div class="hint" id="hint">點一盞燈籠，猜一題燈謎，為台灣點亮一方燈火</div>
+  <div class="controls">
+    <button class="btn gold" id="btnLetter" type="button">讀元宵祝福</button>
+    <button class="btn" id="btnNext" type="button">下一題燈謎</button>
+    <button class="btn" id="btnMusic" type="button" aria-pressed="false">音樂：關</button>
+  </div>
+  <div class="credit"><a href="https://www.123hi.org" target="_blank" rel="noopener">ALLAN LO</a> ＆ 阿拉蕾 · 丁未年正月十五</div>
+</footer>
+
+<section class="intro" id="intro">
+  <div class="card">
+    <div class="term"><span>allan@taiwan:~$</span> ./lantern-festival --riddles 8 --light taiwan<br><span>[ok]</span> 月亮已就位　<span>[ok]</span> 八盞燈謎待解</div>
+    <h2>點燈</h2>
+    <p>八盞燈謎，謎底都是資安。<br>每猜對一題，就為台灣點亮一方燈火。</p>
+    <div class="duo"><img src="../assets/allan.webp" alt="Allan，戴眼鏡、穿深藍西裝的顧問"><img src="../assets/arale.webp" alt="阿拉蕾，戴耳機、揮手的 AI 小助手"></div>
+    <div class="from">Allan ＆ 阿拉蕾　丁未年元宵</div>
+    <button class="btn gold start pulse" id="btnStart" type="button">提燈入場・播放音樂</button>
+    <button class="quiet" id="btnQuiet" type="button">不開音樂，安靜進入</button>
+  </div>
+</section>
+
+<section class="modal riddle" id="riddle" role="dialog" aria-modal="true" aria-labelledby="rFace">
+  <div class="paper">
+    <button class="close" id="rClose" type="button" aria-label="關閉燈謎">×</button>
+    <div class="tag" id="rTag"></div>
+    <div class="face" id="rFace"></div>
+    <div class="kind" id="rKind"></div>
+    <div class="opts" id="rOpts"></div>
+    <p class="fb" id="rFb" aria-live="polite"></p>
+    <button class="btn gold" id="rDone" type="button" hidden>收下這盞燈</button>
+  </div>
+</section>
+
+<section class="modal" id="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+  <div class="paper" id="paper">
+    <button class="close" id="btnClose" type="button" aria-label="關閉祝福信">×</button>
+    <div class="tag">2027.02.20 · 丁未年正月十五</div>
+    <h3 id="letterTitle">提一盞燈，把路照清楚</h3>
+    <div id="letterBody"></div>
+  </div>
+</section>
+
+<script>
+'use strict';
+/* ============================ 可自行調整的內容 ============================ */
+const A = '../assets/';
+const SIGNERS = [
+  { name: 'Allan Lo', note: '', photo: A + 'allan-head.webp', url: 'https://www.123hi.org' },
+  { name: '阿拉蕾', note: 'AI 小助手', photo: A + 'arale-head.webp', url: '' },
+];
+const CAST = ['f1','f2','f3','f4','f5','f6','f7','f8','f9'].map(n => A + n + '.webp');
+const LAMP_CHARS = [...'元宵點燈守護台灣'];
+const REGIONS = ['北北基','桃竹苗','宜蘭花蓮','中彰投','雲嘉南','高屏','台東','離島'];
+/* 燈謎：a[0] 是謎底，其餘是干擾選項 */
+const RIDDLES = [
+  { q:'一夫當關，萬夫莫開', k:'猜一資安設備', a:['防火牆','路由器','印表機'], n:'守門的人不必多，規則要清楚。' },
+  { q:'芝麻開門', k:'猜一資安名詞', a:['密碼','門禁卡','防毒軟體'], n:'阿里巴巴的教訓：通關密語被聽見一次，寶庫就不再只是你的。' },
+  { q:'姜太公釣魚', k:'猜一攻擊手法', a:['釣魚郵件','暴力破解','阻斷服務'], n:'願者上鉤。點連結之前，多看一眼寄件人。' },
+  { q:'狡兔三窟', k:'猜一資安作業', a:['備份','加密','稽核'], n:'三份資料、兩種媒體、一份異地。兔子比我們早懂。' },
+  { q:'亡羊補牢', k:'猜一資安作業', a:['漏洞修補','資料銷毀','門禁管制'], n:'羊年最應景的一題。補得快，就不算晚。' },
+  { q:'過了一關又一關', k:'猜一驗證方式', a:['多因子驗證','單一登入','圖形驗證碼'], n:'多一道手續，少一場災難。' },
+  { q:'疑人不用，用人也疑', k:'猜一資安架構', a:['零信任','防毒牆','虛擬機'], n:'對系統永不預設信任。對人，把信任留在查證之後。' },
+  { q:'旁觀者清', k:'猜一管理活動', a:['稽核','教育訓練','採購'], n:'稽核員替你看見自己看不見的地方。我們是來提燈的。' },
+];
+const LETTER = [
+  ['p', '親愛的朋友：'],
+  ['p', '元宵是新年的第一個月圓。年過完了，燈還亮著，像在提醒我們：熱鬧會散，光要留下。'],
+  ['p', '我喜歡猜燈謎。謎面總是故弄玄虛，謎底卻往往很樸素。資安也是這樣，看似高深的攻防，答案常常是幾件老實的小事：密碼不重複，更新不拖延，備份不偷懶，可疑的連結不亂點。'],
+  ['p', '做顧問、當稽核這些年，我越來越相信，<em>稽核的本意是提燈</em>。提著燈，陪人把暗處走一遍。看清楚了，就不怕了。'],
+  ['p', '所以今晚想送你三盞燈：'],
+  ['rows', [
+    ['一盞照前路', '願你今年方向清楚，步步踏實。'],
+    ['一盞照身邊', '願你看得見身旁的人，也被他們看見。'],
+    ['一盞留給自己', '累的時候，記得你也值得被照亮。'],
+  ]],
+  ['p', '願這座島燈火通明，沒有照不到的角落。願每一個守著燈的人，也有人為他留一盞。'],
+  ['p', '<em>元宵節快樂。月圓，人圓，資安也圓滿。</em>'],
+];
+const BLESS = ['團圓　連線穩定','平安　燈火常明','順心　一路綠燈','健康　持續在線','好運　已點亮','溫暖　不斷電','希望　全島覆蓋','安心　防護到位'];
+
+/* ============================ 基礎 ============================ */
+const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand = (a,b)=>a+Math.random()*(b-a), pick = a=>a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+let W=0,H=0,DPR=1, geo={}, bg=null, islandPath=null, dots=[];
+let parts=[], texts=[], pops=[], flies=[], rings=[];
+const solved = RIDDLES.map(()=>false), litAt = RIDDLES.map(()=>-1);
+let started=false, finale=false, t0=performance.now();
+
+const TW = [[121.54,25.30],[121.75,25.15],[122.00,25.01],[121.84,24.85],[121.87,24.59],[121.78,24.32],[121.66,24.14],[121.62,23.95],[121.55,23.60],[121.47,23.33],[121.40,23.10],[121.25,22.88],[121.15,22.74],[120.98,22.50],[120.90,22.28],[120.86,21.91],[120.74,21.93],[120.70,22.10],[120.60,22.35],[120.44,22.47],[120.27,22.62],[120.18,22.88],[120.06,23.05],[120.04,23.18],[120.12,23.38],[120.14,23.58],[120.17,23.78],[120.32,23.97],[120.44,24.08],[120.52,24.28],[120.63,24.46],[120.76,24.63],[120.93,24.83],[121.03,25.03],[121.12,25.08],[121.30,25.13],[121.43,25.19]];
+const ISLETS = [['澎湖',119.58,23.57],['金門',118.33,24.44],['馬祖',119.94,26.16],['蘭嶼',121.55,22.05],['綠島',121.49,22.66],['小琉球',120.37,22.34]];
+const LON0=120.95, LAT0=23.6, KX=Math.cos(LAT0*Math.PI/180);
+const proj = (lon,lat)=>[geo.cx+(lon-LON0)*geo.S*KX, geo.cy-(lat-LAT0)*geo.S];
+const unproj = (x,y)=>[(x-geo.cx)/(geo.S*KX)+LON0, LAT0-(y-geo.cy)/geo.S];
+function inTaiwan(lon,lat){let c=false;for(let i=0,j=TW.length-1;i<TW.length;j=i++){const a=TW[i],b=TW[j];if((a[1]>lat)!==(b[1]>lat)&&lon<(b[0]-a[0])*(lat-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+/* 依經緯度粗略分區（示意，非行政界線） */
+function regionOf(lon,lat){
+  const east=lon>120.95+(lat-22.5)*.22;
+  if(lat>24.86&&lon>121.28)return 0;
+  if(east&&lat<24.86)return lat>=23.42?2:6;
+  if(lat>24.3)return 1;if(lat>23.78)return 3;if(lat>23.02)return 4;return 5;
+}
+const glowCache={};
+function glow(color){if(glowCache[color])return glowCache[color];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,color);r.addColorStop(.25,color);r.addColorStop(1,'transparent');g.globalAlpha=.9;g.fillStyle=r;g.fillRect(0,0,64,64);return glowCache[color]=c}
+function drawGlow(color,x,y,r,a){ctx.globalAlpha=a;ctx.drawImage(glow(color),x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
+const IMG={};CAST.forEach((c,i)=>{const im=new Image();im.onload=()=>{IMG['c'+i]=im};im.src=c});
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;
+  const narrow=W<900,ih=narrow?Math.min(H*.33,W*.68):Math.min(H*.46,W*.4);
+  geo={cx:W/2,cy:H*(narrow?.625:.54),S:ih/3.4,ih,R:ih*.61,narrow,mx:narrow?W*.84:W*.8,my:narrow?H*.5:H*.2,mr:Math.min(W,H)*(narrow?.075:.1)};
+  const P=TW.map(p=>proj(p[0],p[1])),n=P.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  islandPath=new Path2D();let m=mid(P[n-1],P[0]);islandPath.moveTo(m[0],m[1]);for(let i=0;i<n;i++){m=mid(P[i],P[(i+1)%n]);islandPath.quadraticCurveTo(P[i][0],P[i][1],m[0],m[1])}islandPath.closePath();
+  dots=[];const d=.068;let row=0;
+  for(let lat=21.92;lat<25.34;lat+=d*.87,row++)for(let lon=120.0+(row&1?d/KX/2:0);lon<122.05;lon+=d/KX)if(inTaiwan(lon,lat))dots.push({lon,lat,r:regionOf(lon,lat),p:rand(0,6.28),s:rand(.8,1.25)});
+  for(const it of ISLETS)for(let k=0;k<5;k++)dots.push({lon:it[1]+Math.cos(k*1.26)*.05*(k?1:0),lat:it[2]+Math.sin(k*1.26)*.04*(k?1:0),r:7,p:rand(0,6.28),s:1});
+  bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;const g=bg.getContext('2d');g.scale(DPR,DPR);
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#0a0824');sky.addColorStop(.55,'#1d1348');sky.addColorStop(1,'#3a1d52');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  const neb=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'transparent');g.fillStyle=q;g.fillRect(0,0,W,H)};
+  neb(geo.mx,geo.my,Math.max(W,H)*.55,'rgba(255,220,160,.13)');neb(W*.1,H*.85,Math.max(W,H)*.5,'rgba(226,85,63,.12)');
+  for(let i=0;i<W*H/800;i++){g.fillStyle=`rgba(${220+Math.random()*35|0},${210+Math.random()*40|0},255,${rand(.08,.6)})`;const s=Math.random()<.9?.8:1.5;g.fillRect(rand(0,W),rand(0,H),s,s)}
+  flies=[];for(let i=0;i<(reduce?14:44);i++)flies.push({x:rand(0,W),y:rand(0,H),v:rand(6,18),p:rand(0,6.28),r:rand(.8,2)});
+}
+
+/* ============================ 主繪圖迴圈 ============================ */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const T=(now-t0)/1000,{cx,cy,R,ih}=geo,nl=solved.filter(Boolean).length;
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.drawImage(bg,0,0,W,H);
+  // 月亮
+  const mb=.6+.4*nl/8;ctx.globalCompositeOperation='lighter';drawGlow('rgba(255,236,190,.9)',geo.mx,geo.my,geo.mr*(3.2+nl*.25),.28*mb);ctx.globalCompositeOperation='source-over';
+  const mg=ctx.createRadialGradient(geo.mx-geo.mr*.3,geo.my-geo.mr*.3,0,geo.mx,geo.my,geo.mr);mg.addColorStop(0,'#fffdf2');mg.addColorStop(1,'#ffe9b3');ctx.globalAlpha=.75+.25*mb;ctx.fillStyle=mg;ctx.beginPath();ctx.arc(geo.mx,geo.my,geo.mr,0,6.3);ctx.fill();
+  ctx.fillStyle='rgba(190,150,90,.13)';for(const c of [[-.3,-.2,.28],[.25,.1,.22],[-.1,.38,.18],[.36,-.36,.13]]){ctx.beginPath();ctx.arc(geo.mx+c[0]*geo.mr,geo.my+c[1]*geo.mr,c[2]*geo.mr,0,6.3);ctx.fill()}
+  ctx.globalAlpha=1;
+  // 流螢般的燈火
+  ctx.globalCompositeOperation='lighter';
+  for(const f of flies){f.y-=f.v*dt;f.x+=Math.sin(T*.7+f.p)*8*dt;if(f.y<-10){f.y=H+10;f.x=rand(0,W)}drawGlow('#ffb347',f.x,f.y,f.r*4,(.25+.25*Math.sin(T*1.5+f.p))*(.5+nl/16))}
+  // 煙火
+  ctx.lineCap='round';
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}p.vx*=.972;p.vy=p.vy*.972+40*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;ctx.globalAlpha=clamp(p.life/p.max*1.4,0,1);ctx.strokeStyle=p.c;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(p.x-p.vx*.07,p.y-p.vy*.07);ctx.lineTo(p.x,p.y);ctx.stroke()}
+  ctx.globalAlpha=1;
+  for(let i=rings.length-1;i>=0;i--){const r=rings[i];r.life-=dt*1.5;if(r.life<=0){rings.splice(i,1);continue}drawGlow('rgba(255,200,120,.9)',r.x,r.y,r.max,r.life*.5)}
+  ctx.globalCompositeOperation='source-over';
+
+  // 防護環：八段，每猜對一題亮一段
+  for(let i=0;i<8;i++){const a0=-Math.PI/2+i*Math.PI/4+.05,a1=a0+Math.PI/4-.1,on=solved[i];
+    ctx.strokeStyle=on?`rgba(255,200,120,${.75+.2*Math.sin(T*2+i)})`:'rgba(170,150,230,.25)';ctx.lineWidth=on?3:1.4;ctx.beginPath();ctx.arc(cx,cy,R,a0,a1);ctx.stroke();
+    if(on){ctx.globalCompositeOperation='lighter';drawGlow('#ffb347',cx+Math.cos((a0+a1)/2)*R,cy+Math.sin((a0+a1)/2)*R,ih*.09,.5);ctx.globalCompositeOperation='source-over'}}
+  ctx.textBaseline='alphabetic';
+  if(nl){ctx.globalCompositeOperation='lighter';for(let k=0;k<2;k++){const a=T*.5+k*Math.PI;drawGlow('#fff1c9',cx+Math.cos(a)*R,cy+Math.sin(a)*R,9,.9)}ctx.globalCompositeOperation='source-over'}
+
+  // 島：輪廓 + 燈火點陣
+  ctx.save();ctx.shadowColor=`rgba(255,179,71,${.25+nl*.09})`;ctx.shadowBlur=24;ctx.fillStyle='rgba(30,20,72,.85)';ctx.fill(islandPath);ctx.restore();
+  ctx.strokeStyle=`rgba(${Math.round(170+nl*10)},${Math.round(150+nl*9)},${Math.round(230-nl*12)},.9)`;ctx.lineWidth=1.3;ctx.stroke(islandPath);
+  const dr=clamp(geo.S*.021,1.3,2.6);
+  for(const d of dots){const p=proj(d.lon,d.lat);if(p[0]<8||p[0]>W-8)continue;const t=litAt[d.r];
+    if(t>=0){const k=clamp((T-t)*1.2-Math.hypot(d.lon-LON0,d.lat-LAT0)*.12,0,1),pu=.7+.3*Math.sin(T*2+d.p);if(k>0){ctx.globalCompositeOperation='lighter';drawGlow(d.p>4?'#ffd27a':'#ffb347',p[0],p[1],dr*4.2*d.s,k*pu);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k;ctx.fillStyle='#fff6dc';ctx.beginPath();ctx.arc(p[0],p[1],dr*.62,0,6.3);ctx.fill();ctx.globalAlpha=1;continue}}
+    ctx.fillStyle='rgba(160,140,230,.42)';ctx.beginPath();ctx.arc(p[0],p[1],dr*.6,0,6.3);ctx.fill()}
+  ctx.font='10px "Noto Serif TC",serif';ctx.textAlign='center';ctx.fillStyle=solved[7]?'rgba(255,233,190,.9)':'rgba(201,191,230,.55)';
+  for(const it of ISLETS){const p=proj(it[1],it[2]);if(p[0]<16||p[0]>W-16||p[1]<96||Math.abs(Math.hypot(p[0]-cx,p[1]-cy)-R)<ih*.09)continue;ctx.fillText(it[0],p[0],p[1]+15)}
+
+  // 夥伴與文字
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.life-=dt;if(p.life<=0){pops.splice(i,1);continue}const age=p.max-p.life,k=Math.min(1,age*3.2),e=1+.25*Math.sin(k*Math.PI),h=clamp(ih*.17,46,78)*k*e,w=h*p.img.width/p.img.height,x=clamp(p.x,w/2+4,W-w/2-4);ctx.globalAlpha=Math.min(1,p.life*2);ctx.drawImage(p.img,x-w/2,p.y-h,w,h)}
+  ctx.globalAlpha=1;ctx.textAlign='center';
+  for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.life-=dt;if(t.life<=0){texts.splice(i,1);continue}t.y-=dt*12;const a=Math.min(1,t.life*1.4,(t.max-t.life)*4),x=clamp(t.x,100,W-100);ctx.font=`${t.f>18?900:600} ${t.f}px "Noto Serif TC",serif`;
+    const tw=ctx.measureText(t.s).width+22;ctx.globalAlpha=a*.82;ctx.fillStyle='#1b1242';ctx.beginPath();ctx.roundRect(x-tw/2,t.y-t.f-4,tw,t.f+14,(t.f+14)/2);ctx.fill();ctx.globalAlpha=a;ctx.fillStyle=t.c;ctx.fillText(t.s,x,t.y)}
+  ctx.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+const FW=['#ffd27a','#ffb347','#ff7a6b','#9be7d6','#fff1c9','#ff9ac4'];
+function burst(x,y){const c=pick(FW),n=reduce?26:80;for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(30,180);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rand(1,1.9),max:1.9,c:Math.random()<.75?c:'#ffffff'})}rings.push({x,y,max:100,life:1})}
+
+/* ============================ 燈謎 ============================ */
+function hud(){const n=solved.filter(Boolean).length;$('nLit').textContent=n+'/8';$('nPct').textContent=Math.round(n/8*100)+'%';
+  $('hint').textContent=n===8?'全島點亮，資安圓滿。點島嶼收一句祝福':'點一盞燈籠，猜一題燈謎，為台灣點亮一方燈火';$('btnNext').hidden=n===8}
+const lanEls=[];
+RIDDLES.forEach((r,i)=>{const b=document.createElement('button');b.type='button';b.className='lan';b.innerHTML=`<i></i>${LAMP_CHARS[i]}<i></i>`;b.addEventListener('click',()=>openRiddle(i));(i<4?$('lansL'):$('lansR')).appendChild(b);lanEls.push(b)});
+function labelLans(){lanEls.forEach((b,i)=>{b.classList.toggle('lit',solved[i]);b.setAttribute('aria-label',`第 ${i+1} 盞燈謎「${LAMP_CHARS[i]}」，${solved[i]?'已點亮':'尚未解開'}`)})}
+let cur=-1;
+function openRiddle(i){
+  cur=i;const r=RIDDLES[i];$('rTag').textContent=`第 ${i+1} 盞　${LAMP_CHARS[i]}　·　點亮 ${REGIONS[i]}`;$('rFace').textContent=r.q;$('rKind').textContent='（'+r.k+'）';
+  const box=$('rOpts');box.innerHTML='';$('rDone').hidden=true;$('rFb').textContent=solved[i]?'謎底：'+r.a[0]+'。'+r.n:'';
+  const order=r.a.map((t,k)=>[t,k]).sort(()=>Math.random()-.5);
+  for(const [t,k] of order){const o=document.createElement('button');o.type='button';o.className='opt';o.textContent=t;if(solved[i]){o.disabled=true;if(!k)o.classList.add('right')}
+    o.addEventListener('click',()=>{if(k){o.classList.remove('wrong');void o.offsetWidth;o.classList.add('wrong');$('rFb').textContent=pick(['再想想，謎底很樸素。','差一點。換個角度看謎面。','還不是它，再猜一次。']);return}
+      o.classList.add('right');box.querySelectorAll('.opt').forEach(q=>q.disabled=true);$('rFb').textContent='答對了。'+r.n;$('rDone').hidden=false;$('rDone').focus();solve(i)});
+    box.appendChild(o)}
+  $('riddle').classList.add('open');(box.querySelector('.opt:not(:disabled)')||$('rClose')).focus();
+}
+function closeRiddle(){$('riddle').classList.remove('open');if(cur>=0)lanEls[cur].focus();if(solved.every(Boolean)&&!finale)doFinale()}
+function solve(i){
+  if(solved[i])return;solved[i]=true;litAt[i]=(performance.now()-t0)/1000;labelLans();hud();arp();
+  texts.push({x:geo.cx,y:geo.cy-geo.R-geo.ih*.13,s:REGIONS[i]+'　燈火已點亮',life:3,max:3,c:'#ffe9be',f:15});
+}
+function doFinale(){
+  finale=true;const {cx,cy,R}=geo;for(let k=0;k<10;k++)setTimeout(()=>{const a=rand(0,6.28);burst(clamp(cx+Math.cos(a)*R*rand(1,1.6),40,W-40),clamp(cy+Math.sin(a)*R*rand(.9,1.3),60,H-120));arp()},k*380);
+  texts.push({x:cx,y:cy,s:'全島點亮・資安圓滿',life:5,max:5,c:'#fff1c9',f:clamp(geo.ih*.075,20,30)});
+  setTimeout(()=>{if(!$('letter').classList.contains('open'))$('btnLetter').classList.add('pulse')},2500);
+}
+
+/* ============================ 音樂（Web Audio 即時合成的原創旋律） ============================ */
+let AC=null,master=null,musicOn=false,loopEnd=0;
+const BEAT=.6;
+const MEL=[[79,1.5],[81,.5],[84,2],[81,1],[79,1],[76,2],[74,1.5],[76,.5],[79,1],[76,1],[72,3],[0,1],
+[76,1.5],[79,.5],[81,2],[84,1],[86,1],[84,2],[81,1],[79,1],[76,1],[74,1],[76,3],[0,1],
+[88,2],[86,1],[84,1],[81,1.5],[84,.5],[79,2],[76,1],[79,1],[81,1],[84,1],[86,3],[0,1],
+[84,1.5],[81,.5],[79,2],[76,1],[74,1],[72,2],[74,1],[76,1],[79,1],[74,1],[72,4]];
+const CH={C:[48,55,60,64],A:[45,52,57,60],F:[41,48,53,57],G:[43,50,55,59]};
+const BARS='CAFGCAFCCFAGFCGC'.split('');
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function tone(m,t,vol,dec,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g);g.connect(master);o.start(t);o.stop(t+dec+.05)}
+function lead(m,t,len){tone(m,t,.12,Math.max(1.2,len*1.5),'triangle');tone(m+12,t,.04,.7);tone(m-12,t,.03,Math.max(1,len))}
+function pad(notes,t,len){notes.forEach(m=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=hz(m+12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.022,t+.6);g.gain.linearRampToValueAtTime(.016,t+len-.3);g.gain.linearRampToValueAtTime(0,t+len+.5);o.connect(g);g.connect(master);o.start(t);o.stop(t+len+.6)})}
+function scheduleLoop(start){
+  let t=start;for(const n of MEL){if(n[0])lead(n[0],t,n[1]*BEAT);t+=n[1]*BEAT}
+  BARS.forEach((c,i)=>{const bt=start+i*4*BEAT,ch=CH[c];pad(ch.slice(1),bt,4*BEAT);tone(ch[0],bt,.1,2.2);[1,2,3,2,1,3,2,3].forEach((k,j)=>tone(ch[k]+12,bt+j*BEAT/2,j%2?.018:.028,.7,'triangle'))});
+  loopEnd=start+BARS.length*4*BEAT;
+}
+function startAudio(){
+  try{
+    if(!AC){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;AC=new Ctx();master=AC.createGain();master.gain.value=0;
+      const out=AC.createGain();out.gain.value=.9;const dl=AC.createDelay(1);dl.delayTime.value=.45;const fb=AC.createGain();fb.gain.value=.34;const wet=AC.createGain();wet.gain.value=.32;
+      master.connect(out);master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(out);out.connect(AC.destination);
+      scheduleLoop(AC.currentTime+.3);setInterval(()=>{if(AC.state==='running'&&AC.currentTime>loopEnd-3)scheduleLoop(loopEnd)},700)}
+    AC.resume();master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(1,AC.currentTime,.4);musicOn=true;return true
+  }catch(e){return false}
+}
+function stopAudio(){if(!AC)return;master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(0,AC.currentTime,.25);musicOn=false}
+function arp(){if(!AC||!musicOn)return;const t=AC.currentTime+.02;[84,88,91,96].forEach((m,k)=>tone(m,t+k*.09,.06,1.2))}
+function chime(){if(!AC||!musicOn)return;const t=AC.currentTime+.02,m=pick([84,88,91]);tone(m,t,.06,1)}
+function setMusic(on){const ok=on?startAudio():(stopAudio(),true);const b=$('btnMusic');b.textContent='音樂：'+(musicOn?'開':'關');b.setAttribute('aria-pressed',String(musicOn));if(on&&!ok)b.textContent='音樂：此裝置無法播放'}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(musicOn)AC.resume()});
+
+/* ============================ 祝福信與互動 ============================ */
+function buildLetter(){
+  let i=0,html='';const d=()=>`style="animation-delay:${(.2+(i++)*.4).toFixed(2)}s"`;
+  for(const it of LETTER){if(it[0]==='p')html+=`<p ${d()}>${it[1]}</p>`;else html+='<ul class="rows">'+it[1].map(r=>`<li ${d()}><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')+'</ul>'}
+  html+=`<div class="sign"><div class="family">`+SIGNERS.map(f=>`<span class="chip"><i style="background-image:url('${f.photo}')"></i>${f.url?`<a href="${f.url}" target="_blank" rel="noopener">${f.name}</a>`:f.name}${f.note?` <small>${f.note}</small>`:''}</span>`).join('')+`</div><div class="date">丁未年正月十五　敬上</div></div>`;
+  html+=`<div class="cast"><div class="row">`+CAST.map(c=>`<img src="${c}" alt="" loading="lazy">`).join('')+`</div><span>稽核員與受稽的夥伴們一起來提燈。<br>湯圓管夠，缺失免談。</span></div>`;
+  $('letterBody').innerHTML=html;
+}
+const letter=$('letter');
+function openLetter(){buildLetter();letter.classList.add('open');$('paper').scrollTop=0;$('btnLetter').classList.remove('pulse');$('btnClose').focus()}
+function closeLetter(){letter.classList.remove('open');$('btnLetter').focus()}
+function begin(withMusic){if(started)return;started=true;document.body.classList.add('started');setMusic(withMusic)}
+$('btnStart').addEventListener('click',()=>begin(true));
+$('btnQuiet').addEventListener('click',()=>begin(false));
+$('btnMusic').addEventListener('click',()=>setMusic(!musicOn));
+$('btnLetter').addEventListener('click',openLetter);
+$('btnClose').addEventListener('click',closeLetter);
+$('rClose').addEventListener('click',closeRiddle);$('rDone').addEventListener('click',closeRiddle);
+$('btnNext').addEventListener('click',()=>{const i=solved.indexOf(false);if(i>=0)openRiddle(i)});
+letter.addEventListener('click',e=>{if(e.target===letter)closeLetter()});
+$('riddle').addEventListener('click',e=>{if(e.target===$('riddle'))closeRiddle()});
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(letter.classList.contains('open'))closeLetter();else if($('riddle').classList.contains('open'))closeRiddle()});
+cv.addEventListener('pointerdown',e=>{if(!started)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,l=unproj(x,y);
+  if(!inTaiwan(l[0],l[1])){drawTap(x,y);return}
+  const rg=regionOf(l[0],l[1]);
+  if(!solved[rg]){texts.push({x,y:y-14,s:REGIONS[rg]+'還暗著，先解開「'+LAMP_CHARS[rg]+'」這盞燈謎',life:2.6,max:2.6,c:'#c9bfe6',f:13});return}
+  texts.push({x,y:y-clamp(geo.ih*.17,46,78)-14,s:pick(BLESS),life:3,max:3,c:'#ffe9be',f:15});const k='c'+Math.floor(Math.random()*CAST.length);if(IMG[k]&&pops.length<5)pops.push({img:IMG[k],x,y,life:2.8,max:2.8});chime()});
+function drawTap(x,y){for(let i=0;i<10;i++){const a=rand(0,6.28),v=rand(20,70);parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,life:.8,max:.8,c:'#ffd27a'})}}
+addEventListener('resize',resize);
+resize();labelLans();hud();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
