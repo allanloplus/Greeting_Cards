@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>守護台灣的一年</title>
+<meta name="claude:search" content="Allan 與阿拉蕾的互動賀卡首頁，把八張以守護台灣、資安為意象的節日動畫賀卡集中在一起，依日期排成一年：平安夜、元旦新年、農曆春節、元宵節、端午節、中秋節、雙十國慶、冬至。每張卡片有分享縮圖、日期、一句介紹與玩法說明，點選即可開啟；頁面會標出下一個即將到來的節日。深藍底配金色，又稱賀卡總覽、賀卡合輯、節日卡片目錄。">
+<meta name="description" content="Allan 與阿拉蕾的八張互動賀卡：從平安夜到冬至，用一整年的節日，守護同一座島。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="守護台灣的一年｜Allan ＆ 阿拉蕾的八張互動賀卡">
+<meta property="og:description" content="從平安夜到冬至，用一整年的節日，守護同一座島。">
+<meta property="og:url" content="https://allanloplus.github.io/Greeting_Cards/cards/">
+<meta property="og:image" content="https://allanloplus.github.io/Greeting_Cards/cards/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://allanloplus.github.io/Greeting_Cards/cards/og.jpg">
+<link rel="artifact-thumbnail" href="og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* 版面構想：一份稽核行事曆。左側一條貫穿全年的時間軸，八張賀卡依日期掛在軸上；每張卡以它自己的分享縮圖為主角，文字只做標註。單一主題（刻意）。 */
+:root{
+  color-scheme: dark;
+  --bg:#070d24;           /* 頁面底色 */
+  --panel:#0e1840;        /* 卡片底色 */
+  --line:rgba(255,214,138,.32); /* 時間軸與邊框 */
+  --ink:#f5f1e6;          /* 文字 */
+  --muted:#a6b1d2;        /* 次要文字 */
+  --gold:#ffd68a;         /* 重點金 */
+  --jade:#7fe3d0;         /* 資安標記 */
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU","Source Han Serif TC",serif;
+  --font-mono:"JetBrains Mono","SFMono-Regular",Consolas,"Noto Sans TC",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse 90% 50% at 50% 0,#12205a 0,var(--bg) 70%) fixed,var(--bg);color:var(--ink);font-family:var(--font-display);line-height:1.8}
+a{color:var(--gold);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:6px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 clamp(16px,4vw,36px)}
+header{padding:clamp(32px,7vh,72px) 0 clamp(20px,4vh,40px);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
+.kicker{font-family:var(--font-mono);font-size:12px;letter-spacing:.22em;color:var(--jade);text-transform:uppercase}
+h1{margin:.2em 0 .3em;font-weight:900;font-size:clamp(34px,7vw,68px);line-height:1.2;letter-spacing:.1em;text-wrap:balance;background:linear-gradient(180deg,#fff 20%,#fff0cf 60%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{margin:0;max-width:34em;font-size:clamp(15px,2vw,18px);letter-spacing:.06em;color:var(--ink)}
+.lede em{font-style:normal;color:var(--gold)}
+.duo{display:flex;align-items:flex-end;gap:6px}
+.duo img{height:clamp(120px,22vw,210px);width:auto;filter:drop-shadow(0 0 20px rgba(127,227,208,.35))}
+.meta{font-family:var(--font-mono);font-size:12px;letter-spacing:.14em;color:var(--muted);margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 18px}
+.meta b{color:var(--gold);font-weight:600}
+/* 時間軸 */
+ol.year{list-style:none;margin:0;padding:8px 0 0 clamp(22px,4vw,40px);border-left:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,34px) clamp(18px,3vw,30px)}
+ol.year>li{position:relative;min-width:0}
+ol.year>li:nth-child(odd)::before{content:"";position:absolute;left:calc(-1*clamp(22px,4vw,40px) - 5px);top:22px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--bg),0 0 14px var(--gold)}
+.card{display:flex;flex-direction:column;height:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .25s,border-color .25s,box-shadow .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 18px 50px rgba(0,0,0,.5),0 0 0 1px var(--gold)}
+.thumb{position:relative;aspect-ratio:1200/630;background:#0a1232;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.card:hover .thumb img{transform:scale(1.04)}
+.date{position:absolute;left:10px;top:10px;font-family:var(--font-mono);font-size:12px;letter-spacing:.12em;background:rgba(7,13,36,.82);border:1px solid var(--line);border-radius:999px;padding:2px 11px;color:var(--gold);font-variant-numeric:tabular-nums}
+.next{position:absolute;right:10px;top:10px;font-size:12px;letter-spacing:.14em;background:var(--gold);color:#3a2600;font-weight:600;border-radius:999px;padding:2px 12px;display:none}
+li.upcoming .next{display:block}
+li.upcoming .card{border-color:var(--gold);box-shadow:0 0 34px rgba(255,214,138,.22)}
+.body{padding:14px 18px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.fest{font-family:var(--font-mono);font-size:11px;letter-spacing:.2em;color:var(--jade);text-transform:uppercase}
+h2{margin:0;font-size:clamp(19px,2.4vw,23px);font-weight:900;letter-spacing:.1em;line-height:1.5}
+.body p{margin:0;font-size:14.5px;color:var(--ink);letter-spacing:.04em;line-height:1.8}
+.play{margin-top:auto;padding-top:10px;font-size:13px;color:var(--muted);letter-spacing:.04em;display:flex;gap:8px;align-items:baseline}
+.play b{flex:none;font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:600}
+.open{margin-top:8px;font-size:13.5px;letter-spacing:.16em;color:var(--gold)}
+footer{margin:clamp(36px,7vh,70px) 0 0;padding:22px 0 40px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:13.5px;color:var(--muted);letter-spacing:.06em}
+footer .mono{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.16em}
+@media (max-width:760px){
+  header{grid-template-columns:1fr}
+  .duo{justify-content:center;order:-1}
+  ol.year{grid-template-columns:1fr}
+  ol.year>li::before{content:"";position:absolute;left:calc(-1*clamp(22px,4vw,40px) - 5px);top:22px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px var(--bg),0 0 14px var(--gold)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card,.thumb img{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Greeting Cards · Guarding Taiwan</div>
+      <h1>守護台灣的一年</h1>
+      <p class="lede">從平安夜到冬至，八個節日，八張會動、會響、可以玩的賀卡。每一張都把<em>資安</em>藏在節日裡，把祝福留給這座島和你。</p>
+      <div class="meta"><span>賀卡 <b>8</b> 張</span><span>期間 <b>2026.12.24 – 2027.12.22</b></span><span>不符合事項 <b>0</b></span></div>
+    </div>
+    <div class="duo"><img src="../assets/allan.webp" alt="Allan，戴眼鏡、穿深藍西裝的顧問"><img src="../assets/arale.webp" alt="阿拉蕾，戴耳機、揮手的 AI 小助手"></div>
+  </header>
+
+  <main>
+    <ol class="year" id="year">
+      <li data-date="2026-12-24"><a class="card" href="../">
+        <div class="thumb"><img src="../og.jpg" alt="平安夜賀卡縮圖：星空下的台灣與雪橇" width="1200" height="630"><span class="date">2026.12.24</span><span class="next">下一個節日</span></div>
+        <div class="body"><div class="fest">Christmas Eve</div><h2>守護台灣・平安夜</h2><p>滿天星星，雪橇飛越台灣上空。威脅撞上防護罩，化成雪花。</p><div class="play"><b>玩法</b><span>點夜空或島嶼，送出一份禮物</span></div><div class="open">開啟賀卡 →</div></div></a></li>
+      <li data-date="2027-01-01"><a class="card" href="../2027/">
+        <div class="thumb"><img src="../2027/og.jpg" alt="新年賀卡縮圖：日出下的綠色台灣" width="1200" height="630" loading="lazy"><span class="date">2027.01.01</span><span class="next">下一個節日</span></div>
+        <div class="body"><div class="fest">New Year</div><h2>迎向光的台灣 2027</h2><p>太陽從太平洋升起，詐騙與假訊息的烏雲，被陽光一朵一朵修補。</p><div class="play"><b>玩法</b><span>點島嶼放天燈，點烏雲親手驅散</span></div><div class="open">開啟賀卡 →</div></div></a></li>
+      <li data-date="2027-02-06"><a class="card" href="../lunar/">
+        <div class="thumb"><img src="../lunar/og.jpg" alt="春節賀卡縮圖：紅金色的台灣與吉祥字轉盤" width="1200" height="630" loading="lazy"><span class="date">2027.02.06</span><span class="next">下一個節日</span></div>
+        <div class="body"><div class="fest">Lunar New Year</div><h2>羊年守歲・台灣平安</h2><p>守歲，也守護。吉祥字轉成密碼鎖，三隻小羊巡邏，年獸不敢靠近。</p><div class="play"><b>玩法</b><span>點夜空放煙火趕年獸，點島嶼發紅包</span></div><div class="open">開啟賀卡 →</div></div></a></li>
+      <li data-date="2027-02-20"><a class="card" href="../lantern/">
+        <div class="thumb"><img src="../lantern/og.jpg" alt="元宵賀卡縮圖：滿月下由燈點拼成的台灣" width="1200" height="630" loading="lazy"><span class="date">2027.02.20</span><span class="next">下一個節日</span></div>
+        <div class="body"><div class="fest">Lantern Festival</div><h2>元宵點燈・守護台灣</h2><p>八盞燈籠，八題資安燈謎。猜對一題，島上就亮起一區。</p><div class="play"><b>玩法</b><span>點燈籠猜謎，三選一，可以重猜</span></div><div class="open">開啟賀卡 →</div></div></a></li>
+      <li data-date="2027-06-09"><a class="card" href="../dragonboat/">
+        <div class="thumb"><img src="../dragonboat/og.jpg" alt="端午賀卡縮圖：龍舟繞行台灣" width="1200" height="630" loading="lazy"><span class="date">2027.06.09</span><span class="next">下一個節日</span></div>
+        <div class="body"><div class="fest">Dragon Boat Festival</div><h2>端午同舟・守護台灣</h2><p>龍舟環島一圈，航跡連成防線。沿途把五種惡意程式請出這片海。</p><div class="play"><b>玩法</b><span>跟著鼓聲擊鼓，踩準拍子划得更遠</span></div><div class="open">開啟賀卡 →</div></div></a></li>
+      <li data-date="2027-09-15"><a class="card" href="../moon/">
+        <div class="thumb"><img src="../moon/og.jpg" alt="中秋賀卡縮圖：滿月與玉兔照著台灣" width="1200" height="630" loading="lazy"><span class="date">2027.09.15</span><span class="next">下一個節日</span></div>
+        <div class="body"><div class="fest">Mid-Autumn</div><h2>中秋共月・守護台灣</h2><p>月亮是公鑰，思念是私鑰。月圓之後，想念經由月亮傳到遠方。</p><div class="play"><b>玩法</b><span>拖曳月亮撥成滿月，再點島嶼傳思念</span></div><div class="open">開啟賀卡 →</div></div></a></li>
+      <li data-date="2027-10-10"><a class="card" href="../national/">
+        <div class="thumb"><img src="../national/og.jpg" alt="國慶賀卡縮圖：夜空中由煙火排成的雙十" width="1200" height="630" loading="lazy"><span class="date">2027.10.10</span><span class="next">下一個節日</span></div>
+        <div class="body"><div class="fest">National Day</div><h2>雙十煙火・守護台灣</h2><p>十發煙火在夜空排成十個字，同時完成十項資安檢核。</p><div class="play"><b>玩法</b><span>點夜空放煙火，十發到齊點亮雙十</span></div><div class="open">開啟賀卡 →</div></div></a></li>
+      <li data-date="2027-12-22"><a class="card" href="../solstice/">
+        <div class="thumb"><img src="../solstice/og.jpg" alt="冬至賀卡縮圖：一碗湯圓中浮著台灣" width="1200" height="630" loading="lazy"><span class="date">2027.12.22</span><span class="next">下一個節日</span></div>
+        <div class="body"><div class="fest">Winter Solstice</div><h2>冬至團圓・守護台灣</h2><p>最長的一夜，一碗熱湯圓。紅是 1，白是 0，湊成「團圓」兩個字。</p><div class="play"><b>玩法</b><span>按住畫面搓湯圓，放開落進碗裡</span></div><div class="open">開啟賀卡 →</div></div></a></li>
+    </ol>
+  </main>
+
+  <footer>
+    <span>製作：<a href="https://www.123hi.org" target="_blank" rel="noopener">Allan Lo</a> ＆ 阿拉蕾。每張賀卡都有音樂，進入時可選擇是否播放。</span>
+    <span class="mono">GUARDING TAIWAN · 2026 – 2027</span>
+  </footer>
+</div>
+<script>
+/* 標出下一個即將到來的節日（當天也算） */
+(function(){const t=new Date();t.setHours(0,0,0,0);for(const li of document.querySelectorAll('#year li')){const p=li.dataset.date.split('-').map(Number);if(new Date(p[0],p[1]-1,p[2])>=t){li.classList.add('upcoming');break}}})();
+</script>
+</body>
+</html>
