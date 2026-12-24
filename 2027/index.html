@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>迎向光的台灣 2027</title>
+<meta name="claude:search" content="一張互動式新年動畫賀卡：太陽從太平洋升起，照亮從西岸望去的台灣，金色防護罩下陰霾一一消散，祈願天燈與白鳥升空。點擊島嶼可放天燈、點擊烏雲可驅散，可開啟祝福信並播放輕快音樂。由破曉的深藍轉為晴朗藍天與金色陽光，又稱元旦電子賀卡、資安主題新年卡。">
+<meta name="description" content="Allan 與阿拉蕾在 2027 元旦，給台灣與朋友的祝福。第一道光上岸，陰霾退場，願望升空。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="迎向光的台灣 2027｜Allan ＆ 阿拉蕾的新年祝福">
+<meta property="og:description" content="第一道光上岸，陰霾退場，願望升空。願台灣更好，也更安全。點開卡片，親手放一盞天燈。">
+<meta property="og:url" content="https://allanloplus.github.io/Greeting_Cards/2027/">
+<meta property="og:image" content="https://allanloplus.github.io/Greeting_Cards/2027/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://allanloplus.github.io/Greeting_Cards/2027/og.jpg">
+<link rel="artifact-thumbnail" href="og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* 版面構想：整頁是一幅由破曉轉為晴天的海上日出；介面只佔上緣標題與下緣控制列，祝福信是一張被陽光照亮的暖白信紙。單一主題（刻意）。 */
+:root{
+  color-scheme: light;
+  --dawn:#0a1233;         /* 破曉前的底色 */
+  --ink:#ffffff;          /* 畫面上的文字 */
+  --sun:#ffd666;          /* 陽光、祝福 */
+  --sea:#0b7f9a;          /* 防護、資安意象 */
+  --paper:#fffaf0;        /* 信紙 */
+  --text:#1d2b4f;         /* 信紙上的文字 */
+  --amber:#b45f06;        /* 信紙上的強調 */
+  --font-display:"Noto Serif TC","Songti TC","PMingLiU","Source Han Serif TC",serif;
+  --font-mono:"JetBrains Mono","SFMono-Regular",Consolas,"Noto Sans TC",monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--dawn);color:var(--ink);font-family:var(--font-display);overflow:hidden;-webkit-tap-highlight-color:transparent}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+.top{position:fixed;left:0;right:0;top:0;padding:clamp(12px,2.4vh,26px) 16px 0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;text-align:center;transition:opacity .8s;text-shadow:0 1px 14px rgba(8,30,80,.6),0 0 2px rgba(8,30,80,.6);background:linear-gradient(180deg,rgba(10,40,110,.5),rgba(10,40,110,0));padding-bottom:28px}
+.top h1{margin:0;font-weight:900;font-size:clamp(24px,4.6vw,46px);letter-spacing:.16em;text-indent:.16em;text-wrap:balance;color:#fff}
+.top h1 b{color:var(--sun)}
+.top .sub{font-family:var(--font-mono);font-size:clamp(10px,1.5vw,13px);letter-spacing:.3em;color:#fff6d8;text-transform:uppercase}
+.hud{font-family:var(--font-mono);font-size:clamp(10px,1.4vw,12.5px);color:#eef6ff;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-variant-numeric:tabular-nums;margin-top:4px;background:rgba(9,32,78,.6);border-radius:999px;padding:5px 16px;text-shadow:none}
+.hud b{color:var(--sun);font-weight:600}
+.bottom{position:fixed;left:0;right:0;bottom:0;padding:0 16px clamp(12px,2.4vh,24px);display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;transition:opacity .8s}
+.hint{font-size:clamp(12px,1.7vw,14px);color:#fff;letter-spacing:.12em;text-align:center;text-shadow:0 1px 10px rgba(4,30,70,.7)}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;pointer-events:auto}
+button{font:inherit;color:var(--ink);cursor:pointer}
+.btn{background:rgba(9,32,78,.62);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:9px 18px;font-size:14px;letter-spacing:.14em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,transform .2s}
+.btn:hover{background:rgba(9,32,78,.82);transform:translateY(-1px)}
+.btn:focus-visible,.close:focus-visible,a:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+.btn.gold{background:linear-gradient(180deg,#ffe08a,#ffb93c);border-color:#fff3c4;color:#3a2200;font-weight:600}
+.btn.gold:hover{background:linear-gradient(180deg,#ffe9a8,#ffc455)}
+.btn.pulse{animation:pulse 2.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,214,102,0)}50%{box-shadow:0 0 0 8px rgba(255,214,102,.25),0 0 30px rgba(255,214,102,.6)}}
+.credit{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.2em;color:#fff;pointer-events:auto;text-shadow:0 1px 8px rgba(4,30,70,.8)}
+.credit a{color:var(--sun)}
+.intro{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,rgba(10,18,51,.45),rgba(10,18,51,.82));transition:opacity 1.2s,visibility 1.2s;z-index:5}
+.intro .card{max-width:560px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.intro .term{font-family:var(--font-mono);font-size:clamp(11px,1.6vw,13px);color:#ffe9a8;letter-spacing:.04em;text-align:left;background:rgba(6,12,36,.6);border:1px solid rgba(255,214,102,.35);border-radius:8px;padding:10px 14px;line-height:1.8;max-width:100%}
+.intro .term span{color:#aab9dc}
+.intro h2{margin:0;font-weight:900;font-size:clamp(34px,8vw,64px);letter-spacing:.16em;text-indent:.16em;background:linear-gradient(180deg,#fff,var(--sun) 70%,#ff9a4a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 24px rgba(255,190,90,.5))}
+.intro p{margin:0;font-size:clamp(14px,2.2vw,17px);line-height:1.9;letter-spacing:.1em;text-wrap:balance}
+.duo{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,4vw,36px)}
+.duo img{height:min(24vh,210px);width:auto;filter:drop-shadow(0 0 22px rgba(255,200,110,.45))}
+.intro .from{color:#c9d5f0;font-size:13px;letter-spacing:.2em}
+.intro .start{font-size:16px;padding:13px 30px}
+.intro .quiet{background:none;border:none;color:#c9d5f0;font-size:12.5px;letter-spacing:.14em;text-decoration:underline;text-underline-offset:4px;padding:6px}
+body.started .intro{opacity:0;visibility:hidden}
+body:not(.started) .top,body:not(.started) .bottom{opacity:0}
+.letter{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,40,90,.35);opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s;z-index:6}
+.letter.open{opacity:1;visibility:visible}
+.paper{position:relative;width:min(640px,100%);max-height:min(86%,760px);overflow:auto;background:var(--paper);color:var(--text);border-radius:14px;border-top:5px solid var(--sun);padding:clamp(22px,4vw,40px) clamp(20px,4.5vw,44px);box-shadow:0 24px 80px rgba(10,40,90,.45)}
+.paper .tag{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--sea);margin-bottom:14px}
+.paper h3{margin:0 0 18px;font-size:clamp(20px,3.4vw,26px);font-weight:900;letter-spacing:.12em;color:var(--amber)}
+.paper p{margin:0 0 15px;font-size:clamp(14.5px,2vw,16.5px);line-height:2.05;letter-spacing:.05em;opacity:0;transform:translateY(8px)}
+.letter.open .paper p,.letter.open .rows li{animation:rise .9s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.paper em{font-style:normal;color:var(--amber);font-weight:600}
+.paper a{color:var(--amber);text-underline-offset:3px}
+.rows{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.rows li{display:grid;grid-template-columns:4.6em 1fr;gap:10px;align-items:baseline;border-left:3px solid var(--sun);padding:3px 0 3px 12px;font-size:clamp(14px,1.9vw,16px);line-height:1.8;opacity:0}
+.rows b{font-family:var(--font-mono);font-size:.82em;color:var(--sea);letter-spacing:.06em}
+.notes{background:#10244d;color:#eaf2ff;border-radius:10px;padding:14px 16px;margin:4px 0 18px;font-family:var(--font-mono)}
+.notes .hd{font-size:11.5px;letter-spacing:.14em;color:var(--sun);margin-bottom:8px}
+.notes .rows li{border-left-color:rgba(255,214,102,.6);font-family:var(--font-display);font-size:clamp(13.5px,1.8vw,15px)}
+.notes .rows b{color:#8fe6ff}
+.notes .rows{margin:0}
+.sign{display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-top:8px}
+.family{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;border:1px solid rgba(180,95,6,.4);border-radius:999px;padding:4px 14px 4px 4px;font-size:14px;letter-spacing:.08em;background:#fff}
+.chip i{width:38px;height:38px;border-radius:50%;background-color:#cfe9ff;background-size:86%;background-repeat:no-repeat;background-position:center bottom;border:1px solid rgba(180,95,6,.35)}
+.chip small{color:#5d6b8c;font-size:11px}
+.sign .date{font-family:var(--font-mono);font-size:12px;letter-spacing:.18em;color:#5d6b8c}
+.cast{margin-top:20px;padding-top:16px;border-top:1px solid rgba(29,43,79,.15);display:flex;flex-direction:column;gap:10px;align-items:center}
+.cast .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:4px 10px}
+.cast img{height:clamp(52px,9vw,74px);width:auto}
+.cast span{font-size:13px;color:#5d6b8c;letter-spacing:.08em;text-align:center;line-height:1.8}
+.close{position:sticky;float:right;top:0;margin:-8px -10px 0 0;width:36px;height:36px;border-radius:50%;background:#fff;border:1px solid rgba(29,43,79,.3);font-size:18px;line-height:1;color:var(--text)}
+@media (prefers-reduced-motion:reduce){.btn.pulse{animation:none}.letter.open .paper p,.letter.open .rows li{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-label="海上日出照亮台灣：陰霾消散，天燈與白鳥升空。點擊島嶼可放天燈，點擊烏雲可驅散。"></canvas>
+
+<header class="top">
+  <h1>迎向光的台灣 <b>2027</b></h1>
+  <div class="sub">Happy New Year · Secure by Default</div>
+  <div class="hud">
+    <span>驅散陰霾 <b id="nClear">000</b></span>
+    <span>升起願望 <b id="nWish">000</b></span>
+    <span>版本 <b>2027.01.01</b></span>
+  </div>
+</header>
+
+<footer class="bottom">
+  <div class="hint">點島嶼放一盞天燈，點烏雲把它驅散</div>
+  <div class="controls">
+    <button class="btn gold" id="btnLetter" type="button">讀新年祝福</button>
+    <button class="btn" id="btnWish" type="button">放一盞天燈</button>
+    <button class="btn" id="btnMusic" type="button" aria-pressed="false">音樂：關</button>
+  </div>
+  <div class="credit"><a href="https://www.123hi.org" target="_blank" rel="noopener">ALLAN LO</a> ＆ 阿拉蕾 · 2027.01.01</div>
+</footer>
+
+<section class="intro" id="intro">
+  <div class="card">
+    <div class="term"><span>allan@taiwan:~$</span> sudo upgrade taiwan --to 2027 --with hope<br><span>[ok]</span> 備份 2026 的美好　<span>[ok]</span> 準備安裝 2027 的希望</div>
+    <h2>迎向光</h2>
+    <p>新年的第一道光，正要從太平洋上岸。<br>陰霾退場，願望升空。</p>
+    <div class="duo"><img src="../assets/allan.webp" alt="Allan，戴眼鏡、穿深藍西裝的顧問"><img src="../assets/arale.webp" alt="阿拉蕾，戴耳機、揮手的 AI 小助手"></div>
+    <div class="from">Allan ＆ 阿拉蕾　2027 元旦</div>
+    <button class="btn gold start pulse" id="btnStart" type="button">迎接第一道曙光・播放音樂</button>
+    <button class="quiet" id="btnQuiet" type="button">不開音樂，安靜進入</button>
+  </div>
+</section>
+
+<section class="letter" id="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+  <div class="paper" id="paper">
+    <button class="close" id="btnClose" type="button" aria-label="關閉祝福信">×</button>
+    <div class="tag">RELEASE 2027.01.01 · SIGNED WITH HOPE</div>
+    <h3 id="letterTitle">新年快樂，更新完成</h3>
+    <div id="letterBody"></div>
+  </div>
+</section>
+
+<script>
+'use strict';
+/* ============================ 可自行調整的內容 ============================ */
+const A = '../assets/';
+const SIGNERS = [
+  { name: 'Allan Lo', note: '', photo: A + 'allan-head.webp', url: 'https://www.123hi.org' },
+  { name: '阿拉蕾', note: 'AI 小助手', photo: A + 'arale-head.webp', url: '' },
+];
+const CAST = ['f1','f2','f3','f4','f5','f6','f7','f8','f9'].map(n => A + n + '.webp');
+const LETTER = [
+  ['p', '親愛的朋友：'],
+  ['p', '2027 年的第一道光，剛剛通過了這座島的身分驗證。'],
+  ['p', '過去一年，我們一起修補了不少漏洞。有些在系統裡，有些在心裡。謝謝你沒有因為風險而停下腳步，也沒有因為疲倦而放下原則。'],
+  ['p', '我一直相信，資安的目的是讓人<em>放心地往前走</em>。安全是地基。地基穩了，這座島才蓋得更高，我們的夢也才敢做得更大。'],
+  ['p', '所以新的一年，我想這樣安排：'],
+  ['rows', [
+    ['Plan', '把重要的人，排進行事曆的最高優先級。'],
+    ['Do', '好好吃飯，好好睡覺，好好說話。'],
+    ['Check', '常常回頭看，初心有沒有偏離基準線。'],
+    ['Act', '錯了就修，修完再出發。這叫持續改善，也叫勇氣。'],
+  ]],
+  ['notes', 'TAIWAN 2027 版本更新說明', [
+    ['新增', '更多的信任與笑聲。'],
+    ['強化', '面對風浪的韌性。'],
+    ['修補', '去年留下的遺憾。'],
+    ['已知問題', '太愛這片土地，暫無修補計畫。'],
+  ]],
+  ['p', '願台灣<em>更好，也更安全</em>。願你被世界溫柔以待，也有餘力溫柔地守護別人。'],
+  ['p', '<em>新年快樂。</em>光已經到了，我們出發吧。'],
+];
+const WISHES = ['韌性　再升級','信任　已續約','健康　全年在線','勇氣　權限開通','平安　預設啟用','夢想　開始部署','自由　持續可用','善意　全面放行','笑聲　無限流量','希望　已同步','團圓　低延遲','好運　零時差'];
+const HAZE = ['詐騙','假訊息','勒索軟體','釣魚信','弱密碼','個資外洩','冷漠','焦慮'];
+
+/* ============================ 基礎 ============================ */
+const cv = document.getElementById('sky'), ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand = (a,b)=>a+Math.random()*(b-a), pick = a=>a[Math.floor(Math.random()*a.length)];
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v)), smooth = t=>t*t*(3-2*t);
+let W=0,H=0,DPR=1, geo={}, islandPath=null, starLayer=null;
+let lanterns=[], hazes=[], sparks=[], texts=[], pops=[], birds=[], clouds=[], sprouts=[];
+let nClear=0, nWish=0, started=false, dawnT=0.1, dawn=0.03, t0=performance.now();
+
+/* 台灣本島輪廓（經度, 緯度） */
+const TW = [[121.54,25.30],[121.75,25.15],[122.00,25.01],[121.84,24.85],[121.87,24.59],[121.78,24.32],[121.66,24.14],[121.62,23.95],[121.55,23.60],[121.47,23.33],[121.40,23.10],[121.25,22.88],[121.15,22.74],[120.98,22.50],[120.90,22.28],[120.86,21.91],[120.74,21.93],[120.70,22.10],[120.60,22.35],[120.44,22.47],[120.27,22.62],[120.18,22.88],[120.06,23.05],[120.04,23.18],[120.12,23.38],[120.14,23.58],[120.17,23.78],[120.32,23.97],[120.44,24.08],[120.52,24.28],[120.63,24.46],[120.76,24.63],[120.93,24.83],[121.03,25.03],[121.12,25.08],[121.30,25.13],[121.43,25.19]];
+const ISLETS = [['澎湖',119.58,23.57,5],['金門',118.33,24.44,4],['馬祖',119.94,26.16,3],['蘭嶼',121.55,22.05,3],['綠島',121.49,22.66,2.5],['小琉球',120.37,22.34,2]];
+const CITIES = [[121.56,25.04],[120.97,24.80],[120.68,24.15],[120.45,23.48],[120.21,23.00],[120.31,22.63],[121.14,22.76],[121.60,23.98],[121.75,24.72]];
+const LINKS = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,0],[2,7]];
+/* 中央山脈一帶的山峰：[經度, 緯度, 高度(公里), 名稱] */
+const PEAKS = [[121.55,24.95,1.3],[121.42,24.62,2.6],[121.23,24.38,3.89,'雪山'],[121.28,24.14,3.42],[121.15,23.85,3.3],[120.96,23.47,3.95,'玉山'],[121.03,23.2,3.4],[120.93,22.95,3.1],[120.76,22.63,3.09],[120.82,22.32,1.4]];
+const LON0=120.95, LAT0=23.6, KX=Math.cos(LAT0*Math.PI/180);
+/* 視角：站在台灣海峽向東看。北方在左，太平洋（日出方向）在遠處 */
+const proj = (lon,lat)=>[geo.cx-(lat-LAT0)*geo.S, geo.cy-(lon-LON0)*KX*geo.S*geo.tilt];
+const unproj = (x,y)=>[LON0+(geo.cy-y)/(KX*geo.S*geo.tilt), LAT0-(x-geo.cx)/geo.S];
+function inTaiwan(lon,lat){let c=false;for(let i=0,j=TW.length-1;i<TW.length;j=i++){const a=TW[i],b=TW[j];if((a[1]>lat)!==(b[1]>lat)&&lon<(b[0]-a[0])*(lat-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function randomLand(){for(let i=0;i<60;i++){const lon=rand(120.05,122),lat=rand(21.95,25.28);if(inTaiwan(lon,lat))return[lon,lat]}return CITIES[0]}
+
+/* 顏色內插 */
+const hex=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function mix(stops,t){t=clamp(t,0,1);const n=stops.length-1,i=Math.min(n-1,Math.floor(t*n)),u=t*n-i,a=hex(stops[i]),b=hex(stops[i+1]);return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*u)).join(',')})`}
+const glowCache={};
+function glow(color){if(glowCache[color])return glowCache[color];const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,color);r.addColorStop(.25,color);r.addColorStop(1,'transparent');g.globalAlpha=.9;g.fillStyle=r;g.fillRect(0,0,64,64);return glowCache[color]=c}
+function drawGlow(color,x,y,r,a){ctx.globalAlpha=a;ctx.drawImage(glow(color),x-r,y-r,r*2,r*2);ctx.globalAlpha=1}
+const IMG={};CAST.forEach((c,i)=>{const im=new Image();im.onload=()=>{IMG['c'+i]=im};im.src=c});
+
+function resize(){
+  DPR=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*DPR;cv.height=H*DPR;
+  const L=Math.min(W*.88,H*.98),S=L/3.4,tilt=.6;
+  geo={cx:W/2,cy:H*(W<700?.63:.67),S,tilt,L,hy:H*.42,rx:L*.56,rb:L*.2,hD:Math.min(L*.36,H*.42)};
+  geo.sunR=Math.min(W,H)*.075;
+  const P=TW.map(p=>proj(p[0],p[1])),n=P.length,mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  islandPath=new Path2D();let m=mid(P[n-1],P[0]);islandPath.moveTo(m[0],m[1]);
+  for(let i=0;i<n;i++){m=mid(P[i],P[(i+1)%n]);islandPath.quadraticCurveTo(P[i][0],P[i][1],m[0],m[1])}islandPath.closePath();
+  starLayer=document.createElement('canvas');starLayer.width=W*DPR;starLayer.height=H*DPR;const g=starLayer.getContext('2d');g.scale(DPR,DPR);
+  for(let i=0;i<W*geo.hy/900;i++){g.fillStyle=`rgba(255,255,255,${rand(.2,.9)})`;const s=Math.random()<.9?1:1.8;g.fillRect(rand(0,W),rand(0,geo.hy),s,s)}
+  clouds=[];for(let i=0;i<6;i++)clouds.push({x:rand(0,W),y:geo.hy-rand(18,H*.2),s:rand(.6,1.3),v:rand(3,8)});
+  if(!hazes.length&&!started)seedHaze();
+}
+function seedHaze(){hazes=[];const n=6;for(let i=0;i<n;i++){const a=Math.PI*(.12+.76*i/(n-1));hazes.push({x:geo.cx-Math.cos(a)*geo.rx*.86,y:geo.cy-Math.sin(a)*geo.hD*.82-10,vx:0,vy:0,r:clamp(geo.L*.055,24,46),label:HAZE[i],clearAt:.38+.1*((i*3)%n),p:rand(0,6.28),seed:true})}}
+
+/* ============================ 事件 ============================ */
+function hud(){document.getElementById('nClear').textContent=String(nClear).padStart(3,'0');document.getElementById('nWish').textContent=String(nWish).padStart(3,'0')}
+function clearHaze(h,byUser){
+  nClear++;hud();
+  const n=reduce?6:16;for(let i=0;i<n;i++){const a=rand(0,6.28),v=rand(20,90);sparks.push({x:h.x+rand(-h.r,h.r)*.6,y:h.y+rand(-h.r,h.r)*.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,life:rand(.7,1.5),max:1.5,r:rand(1,2.6),c:pick(['#fff6c9','#ffd666','#ffffff'])})}
+  texts.push({x:h.x,y:h.y,s:'「'+h.label+'」'+pick(['已修補','已阻擋','已驅散']),life:2.2,max:2.2,c:'#ffffff',f:13});
+  if(byUser)chime();
+}
+function launch(lon,lat,byUser){
+  if(lanterns.length>(byUser?60:22))return;const p=proj(lon,lat);nWish++;hud();
+  lanterns.push({x:p[0],y:p[1],vy:-rand(24,40),p:rand(0,6.28),s:byUser?1.25:rand(.7,1),hue:pick(['#ff8a3c','#ffb03c','#ff6b5c','#ffc94d'])});
+  if(byUser||(texts.length<2&&Math.random()<.3))texts.push({x:p[0],y:p[1]-(byUser?78:26),s:pick(WISHES),life:byUser?3.2:2.4,max:byUser?3.2:2.4,c:'#fff6c9',f:byUser?15:12.5});
+  if(byUser){const k='c'+Math.floor(Math.random()*CAST.length);if(IMG[k]&&pops.length<5)pops.push({img:IMG[k],x:p[0],y:p[1],life:2.8,max:2.8});sprouts.push({lon,lat});if(sprouts.length>200)sprouts.shift();chime()}
+}
+
+/* ============================ 主繪圖迴圈 ============================ */
+let last=performance.now(),nextLantern=0,nextHaze=0,nextBirds=0;
+function frame(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;const T=(now-t0)/1000;
+  if(started)dawnT=Math.min(1,dawnT+dt/(reduce?4:11));dawn=smooth(dawnT);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  const {cx,cy,hy}=geo;
+  // 天空
+  let g=ctx.createLinearGradient(0,0,0,hy);g.addColorStop(0,mix(['#0a1233','#1d3f8f','#2e86d9'],dawn));g.addColorStop(.62,mix(['#27306b','#7a6fb0','#8fcdf3'],dawn));g.addColorStop(1,mix(['#3b2a5c','#ff9a6b','#ffe9b8'],dawn));
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,hy+1);
+  if(dawn<.62){ctx.globalAlpha=1-dawn*1.6;ctx.drawImage(starLayer,0,0,W,H);ctx.globalAlpha=1}
+  // 太陽
+  const sunX=cx+geo.L*.06,sunY=hy+geo.sunR*1.1-dawn*(geo.sunR*1.1+H*.17),R=geo.sunR;
+  ctx.save();ctx.beginPath();ctx.rect(0,0,W,hy);ctx.clip();ctx.globalCompositeOperation='screen';
+  drawGlow('rgba(255,200,120,.9)',sunX,sunY,R*(5+dawn*7),.35+dawn*.4);
+  if(!reduce){ctx.translate(sunX,sunY);ctx.rotate(T*.03);for(let k=0;k<16;k++){ctx.rotate(Math.PI/8);const len=Math.max(W,H)*.9,rg=ctx.createLinearGradient(0,0,len,0);rg.addColorStop(0,`rgba(255,240,190,${.16*dawn})`);rg.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=rg;ctx.beginPath();ctx.moveTo(R*.8,0);ctx.lineTo(len,-len*(k%2?.05:.028));ctx.lineTo(len,len*(k%2?.05:.028));ctx.fill()}ctx.setTransform(DPR,0,0,DPR,0,0)}
+  ctx.globalCompositeOperation='source-over';const sg=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,R);sg.addColorStop(0,'#fffef2');sg.addColorStop(.7,'#fff1b8');sg.addColorStop(1,mix(['#ff8a4a','#ffc45e','#ffe38a'],dawn));ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sunX,sunY,R,0,6.3);ctx.fill();
+  // 遠方的雲
+  for(const c of clouds){c.x+=c.v*dt;if(c.x>W+120)c.x=-120;ctx.globalAlpha=.25+dawn*.6;ctx.fillStyle=mix(['#5b5a8c','#ffc7a8','#ffffff'],dawn);for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(c.x+k*26*c.s-40*c.s,c.y+Math.sin(k*2.1)*4,34*c.s,11*c.s,0,0,6.3);ctx.fill()}}
+  ctx.globalAlpha=1;ctx.restore();
+  // 白鳥
+  if(started&&dawn>.75&&now>nextBirds&&!reduce){nextBirds=now+rand(6000,11000);const dir=Math.random()<.5?1:-1,by=rand(hy*.25,hy*.8),n=5+Math.floor(rand(0,4));for(let i=0;i<n;i++)birds.push({x:(dir>0?-40:W+40)-dir*Math.abs(i-(n>>1))*26,y:by+(i-(n>>1))*12,v:dir*rand(58,66),p:rand(0,6.28),s:rand(.8,1.15)})}
+  ctx.strokeStyle='#ffffff';ctx.lineCap='round';
+  for(let i=birds.length-1;i>=0;i--){const b=birds[i];b.x+=b.v*dt;b.y-=6*dt;if(b.x<-80||b.x>W+80){birds.splice(i,1);continue}const fl=Math.sin(T*7+b.p)*5*b.s;ctx.lineWidth=1.8*b.s;ctx.beginPath();ctx.moveTo(b.x-9*b.s,b.y-fl);ctx.quadraticCurveTo(b.x-4*b.s,b.y-2,b.x,b.y);ctx.quadraticCurveTo(b.x+4*b.s,b.y-2,b.x+9*b.s,b.y-fl);ctx.stroke()}
+  // 海
+  g=ctx.createLinearGradient(0,hy,0,H);g.addColorStop(0,mix(['#1b2450','#c2707a','#9bdcf2'],dawn));g.addColorStop(.25,mix(['#141c46','#5f6aa6','#4fb2e3'],dawn));g.addColorStop(1,mix(['#060b24','#1c3a78','#1773bd'],dawn));ctx.fillStyle=g;ctx.fillRect(0,hy,W,H-hy);
+  ctx.globalCompositeOperation='screen';
+  for(let i=0;i<46;i++){const u=i/46,y=hy+2+u*u*(H-hy),w=(R*.9+u*geo.L*.5)*(.55+.45*Math.sin(T*1.7+i*1.9)),x=sunX+Math.sin(T*.8+i)*8*u;ctx.globalAlpha=(.1+dawn*.5)*(1-u*.75);ctx.fillStyle='#fff2c4';ctx.fillRect(x-w/2,y,w,1.2+u*2.2)}
+  ctx.globalAlpha=.12+dawn*.14;ctx.fillStyle='#ffffff';for(let i=0;i<60;i++){const u=(i*.618)%1,y=hy+6+u*u*(H-hy),x=((i*197.3+T*(6+u*22))%(W+80))-40;ctx.fillRect(x,y,10+u*34,1)}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+
+  drawDome(T,false);
+  drawIsland(T);
+  drawDome(T,true);
+
+  // 陰霾
+  if(started&&dawnT>=1&&now>nextHaze){nextHaze=now+rand(5200,9000);const side=Math.random()<.5?-1:1;hazes.push({x:cx+side*(W/2+60),y:cy-rand(.2,.85)*geo.hD,vx:-side*rand(26,40),vy:0,r:clamp(geo.L*.045,20,38),label:pick(HAZE),p:rand(0,6.28)})}
+  for(let i=hazes.length-1;i>=0;i--){const h=hazes[i];h.x+=h.vx*dt;const bob=Math.sin(T*.9+h.p)*4;
+    const inside=Math.pow((h.x-cx)/(geo.rx*1.02),2)+Math.pow((h.y-cy)/(geo.hD*1.02),2)<1;
+    if((h.seed&&dawnT>=h.clearAt)||(!h.seed&&inside)){clearHaze(h,false);hazes.splice(i,1);continue}
+    ctx.globalAlpha=.78;ctx.fillStyle=mix(['#1a1c33','#3a3550','#4b4a5e'],dawn);for(let k=0;k<5;k++){ctx.beginPath();ctx.ellipse(h.x+Math.cos(k*1.26+h.p)*h.r*.55,h.y+bob+Math.sin(k*2.1)*h.r*.2,h.r*.62,h.r*.42,0,0,6.3);ctx.fill()}
+    ctx.globalAlpha=1;ctx.fillStyle='#e8e6f2';ctx.font=`600 ${clamp(h.r*.36,11,14)}px "Noto Serif TC",serif`;ctx.textAlign='center';ctx.fillText(h.label,h.x,h.y+bob+4)}
+
+  // 夥伴
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.life-=dt;if(p.life<=0){pops.splice(i,1);continue}const age=p.max-p.life,k=Math.min(1,age*3.2),e=1+.25*Math.sin(k*Math.PI),h=clamp(geo.L*.09,46,74)*k*e,w=h*p.img.width/p.img.height,x=clamp(p.x,w/2+4,W-w/2-4);ctx.globalAlpha=Math.min(1,p.life*2);ctx.drawImage(p.img,x-w/2,p.y-h,w,h)}
+  ctx.globalAlpha=1;
+  // 天燈
+  if(started&&now>nextLantern){nextLantern=now+rand(1100,2100)*(reduce?2:1);const l=randomLand();launch(l[0],l[1],false)}
+  for(let i=lanterns.length-1;i>=0;i--){const l=lanterns[i];l.y+=l.vy*dt;l.x+=Math.sin(T*.8+l.p)*9*dt;if(l.y<-50){lanterns.splice(i,1);continue}
+    const s=l.s*clamp(geo.L/700,.7,1.15),w=11*s,h=16*s,fl=.8+.2*Math.sin(T*9+l.p);
+    ctx.globalCompositeOperation='screen';drawGlow('rgba(255,170,70,.9)',l.x,l.y,h*(2.2-dawn*.6),(.75-dawn*.35)*fl);ctx.globalCompositeOperation='source-over';
+    const lg=ctx.createLinearGradient(0,l.y-h/2,0,l.y+h/2);lg.addColorStop(0,l.hue);lg.addColorStop(1,'#fff2b0');ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(l.x-w*.5,l.y-h*.5);ctx.quadraticCurveTo(l.x,l.y-h*.72,l.x+w*.5,l.y-h*.5);ctx.lineTo(l.x+w*.34,l.y+h*.5);ctx.lineTo(l.x-w*.34,l.y+h*.5);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(160,60,20,.55)';ctx.lineWidth=.8;ctx.stroke();ctx.fillStyle='#fffbe0';ctx.fillRect(l.x-w*.2,l.y+h*.36,w*.4,h*.14)}
+  // 火花
+  ctx.globalCompositeOperation='screen';
+  for(let i=sparks.length-1;i>=0;i--){const s=sparks[i];s.life-=dt;if(s.life<=0){sparks.splice(i,1);continue}s.vy+=40*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;ctx.globalAlpha=clamp(s.life/s.max,0,1);ctx.fillStyle=s.c;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,6.3);ctx.fill()}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  // 浮動文字
+  ctx.textAlign='center';
+  for(let i=texts.length-1;i>=0;i--){const t=texts[i];t.life-=dt;if(t.life<=0){texts.splice(i,1);continue}t.y-=dt*14;const a=Math.min(1,t.life*1.4,(t.max-t.life)*4),x=clamp(t.x,90,W-90);ctx.font=`600 ${t.f}px "Noto Serif TC",serif`;
+    const tw=ctx.measureText(t.s).width+18;ctx.globalAlpha=a*.72;ctx.fillStyle='#0d2a5e';ctx.beginPath();ctx.roundRect(x-tw/2,t.y-t.f-3,tw,t.f+11,(t.f+11)/2);ctx.fill();ctx.globalAlpha=a;ctx.fillStyle=t.c;ctx.fillText(t.s,x,t.y)}
+  ctx.globalAlpha=1;
+  requestAnimationFrame(frame);
+}
+
+function drawIsland(T){
+  const {cx,cy,S}=geo;
+  ctx.textAlign='center';ctx.font='10px "Noto Serif TC",serif';
+  for(const it of ISLETS){const p=proj(it[1],it[2]);if(p[0]<16||p[0]>W-16||p[1]>H-96||p[1]<geo.hy+6)continue;const r=Math.max(2.2,it[3]*S/70);
+    ctx.fillStyle=mix(['#12324a','#2f7f62','#58b872'],dawn);ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(p[0],p[1],r,r*.5,0,0,6.3);ctx.fill();ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillText(it[0],p[0],p[1]+r*.5+13)}
+  // 島的厚度與陰影
+  const th=Math.max(5,S*.035);ctx.save();ctx.translate(0,th);ctx.fillStyle=mix(['#071a2c','#3d4f5c','#8a6f4e'],dawn);ctx.fill(islandPath);ctx.restore();
+  ctx.save();ctx.shadowColor=mix(['#6fe3ff','#ffd9a0','#ffffff'],dawn);ctx.shadowBlur=22;
+  const g=ctx.createLinearGradient(0,cy-S*.7,0,cy+S*.7);g.addColorStop(0,mix(['#16405a','#9ac46a','#b9e68a'],dawn));g.addColorStop(1,mix(['#0d2c47','#2f8a62','#3fae6a'],dawn));ctx.fillStyle=g;ctx.fill(islandPath);ctx.restore();
+  ctx.save();ctx.clip(islandPath);ctx.strokeStyle=`rgba(255,255,255,${.07+dawn*.05})`;ctx.lineWidth=1;const st=S*.14;ctx.beginPath();for(let x=cx-S*1.9;x<cx+S*1.9;x+=st){ctx.moveTo(x,cy-S);ctx.lineTo(x,cy+S)}for(let y=cy-S;y<cy+S;y+=st*geo.tilt){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke();ctx.restore();
+  ctx.strokeStyle=mix(['#aaf2ff','#fff0c8','#ffffff'],dawn);ctx.lineWidth=1.5;ctx.stroke(islandPath);
+  // 城市節點與封包
+  const C=CITIES.map(c=>proj(c[0],c[1]));ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=.9;ctx.beginPath();LINKS.forEach(l=>{ctx.moveTo(C[l[0]][0],C[l[0]][1]);ctx.lineTo(C[l[1]][0],C[l[1]][1])});ctx.stroke();
+  ctx.globalCompositeOperation='screen';LINKS.forEach((l,i)=>{const u=(T*.35+i*.37)%1,a=C[l[0]],b=C[l[1]];drawGlow('#fff6c9',a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,5,.95)});
+  C.forEach((p,i)=>{const pu=.6+.4*Math.sin(T*2+i);drawGlow('rgba(255,236,160,.95)',p[0],p[1],10,pu*.9)});ctx.globalCompositeOperation='source-over';
+  C.forEach(p=>{ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(p[0],p[1],2,0,6.3);ctx.fill()});
+  // 願望落地處開出的小花
+  for(const s of sprouts){const p=proj(s.lon,s.lat);ctx.fillStyle='#fff7d1';for(let k=0;k<5;k++){const a=k*1.2566+T*.3;ctx.beginPath();ctx.arc(p[0]+Math.cos(a)*2.6,p[1]+Math.sin(a)*1.8,1.5,0,6.3);ctx.fill()}ctx.fillStyle='#ffb03c';ctx.beginPath();ctx.arc(p[0],p[1],1.4,0,6.3);ctx.fill()}
+  // 山脈
+  for(const pk of PEAKS){const p=proj(pk[0],pk[1]),h=pk[2]*S*.072,bw=S*.13+pk[2]*S*.018;
+    ctx.fillStyle=mix(['#0e2a40','#3c6f5c','#2f8f5b'],dawn);ctx.beginPath();ctx.moveTo(p[0]-bw,p[1]);ctx.lineTo(p[0],p[1]-h);ctx.lineTo(p[0]+bw,p[1]);ctx.closePath();ctx.fill();
+    ctx.fillStyle=mix(['#1b4660','#d9a56a','#c9ee9a'],dawn);ctx.beginPath();ctx.moveTo(p[0],p[1]-h);ctx.lineTo(p[0]+bw,p[1]);ctx.lineTo(p[0]+bw*.25,p[1]);ctx.closePath();ctx.fill();
+    if(pk[2]>3.8){ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(p[0],p[1]-h);ctx.lineTo(p[0]-bw*.24,p[1]-h*.76);ctx.lineTo(p[0],p[1]-h*.82);ctx.lineTo(p[0]+bw*.24,p[1]-h*.76);ctx.closePath();ctx.fill()}
+    ctx.strokeStyle=`rgba(255,240,200,${.25+dawn*.6})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p[0]-bw,p[1]);ctx.lineTo(p[0],p[1]-h);ctx.lineTo(p[0]+bw,p[1]);ctx.stroke();
+    if(pk[3]&&W>520){ctx.fillStyle='rgba(255,255,255,.95)';ctx.font='10px "Noto Serif TC",serif';ctx.fillText(pk[3],p[0],p[1]-h-5)}}
+}
+
+/* 防護罩：半球線框。front=false 畫後半，true 畫前半 */
+function drawDome(T,front){
+  const {cx,cy,rx,rb,hD}=geo;ctx.save();ctx.globalCompositeOperation='screen';ctx.lineWidth=1;
+  const col=(a)=>`rgba(${dawn>.5?'255,238,180':'150,235,255'},${a})`,base=.16+dawn*.14;
+  const M=12;for(let k=0;k<M;k++){const ph=Math.PI*(k+.5)/M*(front?1:-1);ctx.strokeStyle=col(base*(front?1:.5));ctx.beginPath();for(let j=0;j<=18;j++){const th=Math.PI/2*j/18,x=cx+rx*Math.cos(ph)*Math.cos(th),y=cy+rb*Math.sin(ph)*Math.cos(th)-hD*Math.sin(th);j?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke()}
+  for(let j=0;j<5;j++){const th=Math.PI/2*j/5,c=Math.cos(th),yy=cy-hD*Math.sin(th);ctx.strokeStyle=col(base*(front?1.1:.5)*(j?1:1.8));ctx.beginPath();ctx.ellipse(cx,yy,rx*c,rb*c,0,front?0:Math.PI,front?Math.PI:Math.PI*2);ctx.stroke()}
+  if(front){ // 掃描環與繞行光點
+    const th=(Math.sin(T*.5)*.5+.5)*Math.PI/2*.92,c=Math.cos(th);ctx.strokeStyle=col(.5);ctx.lineWidth=1.6;ctx.beginPath();ctx.ellipse(cx,cy-hD*Math.sin(th),rx*c,rb*c,0,0,6.3);ctx.stroke();
+    for(let k=0;k<3;k++){const a=T*.4+k*2.094;drawGlow('#fff6c9',cx+Math.cos(a)*rx,cy+Math.sin(a)*rb,10,.9)}
+    ctx.strokeStyle=col(.35+dawn*.3);ctx.lineWidth=1.4;ctx.beginPath();ctx.ellipse(cx,cy,rx,hD,0,Math.PI,Math.PI*2);ctx.stroke()}
+  ctx.restore();
+}
+
+/* ============================ 音樂（Web Audio 即時合成的原創旋律） ============================ */
+let AC=null,master=null,musicOn=false,loopEnd=0;
+const BEAT=.5;
+const MEL=[[64,1],[67,1],[72,1.5],[71,.5],[67,2],[62,1],[67,1],[69,1],[72,1],[76,1.5],[74,.5],[72,3],[0,1],
+[64,1],[67,1],[72,1.5],[74,.5],[76,2],[74,1],[71,1],[72,1],[69,1],[65,1],[69,1],[67,1],[71,1],[74,2],
+[69,1.5],[72,.5],[76,2],[77,1],[76,1],[72,2],[67,1.5],[72,.5],[76,2],[74,3],[0,1],
+[69,1.5],[72,.5],[76,2],[77,1],[76,1],[72,1],[69,1],[71,1],[74,1],[79,2],[72,4]];
+const CH={C:[48,55,60,64],G:[43,50,59,62],A:[45,52,57,60],F:[41,48,57,60]};
+const BARS='CGAFCGFGAFCGAFGC'.split('');
+const hz=m=>440*Math.pow(2,(m-69)/12);
+function tone(m,t,vol,dec,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=hz(m);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dec);o.connect(g);g.connect(master);o.start(t);o.stop(t+dec+.05)}
+function lead(m,t,len){tone(m+12,t,.13,Math.max(.9,len*.9));tone(m+24,t,.035,.5);tone(m,t,.05,Math.max(.7,len*.7),'triangle')}
+function pad(notes,t,len){notes.forEach(m=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=hz(m+12);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.018,t+.3);g.gain.linearRampToValueAtTime(.014,t+len-.2);g.gain.linearRampToValueAtTime(0,t+len+.3);o.connect(g);g.connect(master);o.start(t);o.stop(t+len+.4)})}
+function scheduleLoop(start){
+  let t=start;for(const n of MEL){if(n[0])lead(n[0],t,n[1]*BEAT);t+=n[1]*BEAT}
+  BARS.forEach((c,i)=>{const bt=start+i*4*BEAT,ch=CH[c];pad(ch.slice(1),bt,4*BEAT);tone(ch[0],bt,.11,1.2);tone(ch[0],bt+2*BEAT,.07,.9);
+    [1,2,3,2,1,2,3,2].forEach((k,j)=>tone(ch[k]+12,bt+j*BEAT/2,j%2?.022:.032,.45,'triangle'))});
+  loopEnd=start+BARS.length*4*BEAT;
+}
+function startAudio(){
+  try{
+    if(!AC){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return false;AC=new Ctx();master=AC.createGain();master.gain.value=0;
+      const out=AC.createGain();out.gain.value=.9;const dl=AC.createDelay(1);dl.delayTime.value=.375;const fb=AC.createGain();fb.gain.value=.28;const wet=AC.createGain();wet.gain.value=.26;
+      master.connect(out);master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(out);out.connect(AC.destination);
+      scheduleLoop(AC.currentTime+.3);setInterval(()=>{if(AC.state==='running'&&AC.currentTime>loopEnd-3)scheduleLoop(loopEnd)},700)}
+    AC.resume();master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(1,AC.currentTime,.4);musicOn=true;return true
+  }catch(e){return false}
+}
+function stopAudio(){if(!AC)return;master.gain.cancelScheduledValues(AC.currentTime);master.gain.setTargetAtTime(0,AC.currentTime,.25);musicOn=false}
+function chime(){if(!AC||!musicOn)return;const t=AC.currentTime+.02,m=pick([72,76,79,84]);tone(m+12,t,.06,1);tone(m+19,t+.07,.035,.8)}
+function setMusic(on){const ok=on?startAudio():(stopAudio(),true);const b=document.getElementById('btnMusic');b.textContent='音樂：'+(musicOn?'開':'關');b.setAttribute('aria-pressed',String(musicOn));if(on&&!ok)b.textContent='音樂：此裝置無法播放'}
+document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(musicOn)AC.resume()});
+
+/* ============================ 祝福信與互動 ============================ */
+function buildLetter(){
+  const body=document.getElementById('letterBody');let i=0,html='';const d=()=>`style="animation-delay:${(.2+(i++)*.4).toFixed(2)}s"`;
+  const rows=v=>'<ul class="rows">'+v.map(r=>`<li ${d()}><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')+'</ul>';
+  for(const it of LETTER){if(it[0]==='p')html+=`<p ${d()}>${it[1]}</p>`;else if(it[0]==='rows')html+=rows(it[1]);else if(it[0]==='notes')html+=`<div class="notes"><div class="hd">${it[1]}</div>${rows(it[2])}</div>`}
+  html+=`<div class="sign"><div class="family">`+SIGNERS.map(f=>`<span class="chip"><i style="background-image:url('${f.photo}')"></i>${f.url?`<a href="${f.url}" target="_blank" rel="noopener">${f.name}</a>`:f.name}${f.note?` <small>${f.note}</small>`:''}</span>`).join('')+`</div><div class="date">2027.01.01　元旦　敬上</div></div>`;
+  html+=`<div class="cast"><div class="row">`+CAST.map(c=>`<img src="${c}" alt="" loading="lazy">`).join('')+`</div><span>新年第一天，稽核員與受稽的夥伴們一起看日出。<br>今年也請多多指教。</span></div>`;
+  body.innerHTML=html;
+}
+const letter=document.getElementById('letter');
+function openLetter(){buildLetter();letter.classList.add('open');document.getElementById('paper').scrollTop=0;document.getElementById('btnLetter').classList.remove('pulse');document.getElementById('btnClose').focus()}
+function closeLetter(){letter.classList.remove('open');document.getElementById('btnLetter').focus()}
+function begin(withMusic){if(started)return;started=true;document.body.classList.add('started');setMusic(withMusic);nextLantern=performance.now()+2500;
+  setTimeout(()=>{if(!letter.classList.contains('open'))document.getElementById('btnLetter').classList.add('pulse')},12000)}
+document.getElementById('btnStart').addEventListener('click',()=>begin(true));
+document.getElementById('btnQuiet').addEventListener('click',()=>begin(false));
+document.getElementById('btnMusic').addEventListener('click',()=>setMusic(!musicOn));
+document.getElementById('btnLetter').addEventListener('click',openLetter);
+document.getElementById('btnClose').addEventListener('click',closeLetter);
+letter.addEventListener('click',e=>{if(e.target===letter)closeLetter()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&letter.classList.contains('open'))closeLetter()});
+document.getElementById('btnWish').addEventListener('click',()=>{const l=randomLand();launch(l[0],l[1],true)});
+cv.addEventListener('pointerdown',e=>{if(!started)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  for(let i=hazes.length-1;i>=0;i--){const h=hazes[i];if(Math.hypot(x-h.x,(y-h.y)*1.4)<h.r*1.3){clearHaze(h,true);hazes.splice(i,1);return}}
+  let l=unproj(x,y);if(!inTaiwan(l[0],l[1]))l=randomLand();launch(l[0],l[1],true)});
+addEventListener('resize',resize);
+resize();requestAnimationFrame(frame);
+</script>
+</body>
+</html>
